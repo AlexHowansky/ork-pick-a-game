@@ -12,6 +12,7 @@
 namespace Ork\Pag;
 
 use PDO;
+use Pdo\Sqlite;
 use PDOException;
 use RuntimeException;
 
@@ -39,13 +40,13 @@ class Db
         'cooperative',
     ];
 
-    protected PDO $pdo;
+    protected Sqlite $pdo;
 
     public function __construct()
     {
-        $this->pdo = new PDO($this->getDsn());
+        $this->pdo = new Sqlite($this->getDsn());
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $this->pdo->sqliteCreateFunction('regexp', fn (string $p, string $s): bool => preg_match($p, $s) === 1);
+        $this->pdo->createFunction('regexp', fn (string $p, string $s): bool => preg_match($p, $s) === 1);
         $this->pdo->query('PRAGMA foreign_keys = ON');
         $this->init();
     }
